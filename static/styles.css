@@ -3,6 +3,13 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #f4f7f9;
   color: #15232d;
+  --border: #c8d4dc;
+  --muted: #4d5d67;
+  --paper: #ffffff;
+  --primary: #1f6f78;
+  --primary-dark: #185961;
+  --accent: #8d3f4f;
+  --green: #4f6f52;
 }
 
 * {
@@ -14,7 +21,7 @@ body {
 }
 
 .shell {
-  width: min(100% - 32px, 980px);
+  width: min(100% - 32px, 1080px);
   margin: 0 auto;
   padding: 56px 0;
 }
@@ -25,7 +32,7 @@ body {
 
 .eyebrow {
   margin: 0 0 12px;
-  color: #4f6f52;
+  color: var(--green);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -41,43 +48,170 @@ h1 {
 
 .intro p:last-child {
   max-width: 680px;
-  color: #4d5d67;
+  color: var(--muted);
   font-size: 1.1rem;
   line-height: 1.6;
 }
 
-.diagram {
+.flow {
   display: grid;
-  grid-template-columns: repeat(7, max-content);
-  gap: 14px;
-  align-items: center;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
   margin: 36px 0;
-  overflow-x: auto;
-  padding-bottom: 6px;
 }
 
-.diagram div {
-  min-width: 132px;
-  border: 1px solid #c8d4dc;
+.flow article {
+  min-height: 156px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--paper);
   padding: 16px;
-  text-align: center;
-  font-weight: 750;
   box-shadow: 0 10px 30px rgb(32 52 65 / 8%);
 }
 
-.diagram span {
-  color: #78909c;
-  font-size: 1.3rem;
+.flow span {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 850;
 }
 
+.flow h2,
+.section-heading h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.flow h2 {
+  font-size: 1rem;
+}
+
+.flow p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.explainer,
 .panel {
-  border: 1px solid #c8d4dc;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--paper);
   padding: 24px;
   box-shadow: 0 18px 50px rgb(32 52 65 / 10%);
+}
+
+.explainer {
+  margin-bottom: 24px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading.compact {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 1.55rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  background: #eef4f6;
+  color: #253943;
+  padding: 0 14px;
+}
+
+.tab:hover,
+.tab.is-active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.layer-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.layer-copy h3 {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: 0;
+}
+
+.layer-copy > p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.fact {
+  border-left: 4px solid var(--primary);
+  background: #f5f9fa;
+  padding: 12px 14px;
+}
+
+.fact strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.fact span {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.request-card {
+  border: 1px solid #d8e1e7;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.request-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #203441;
+  color: #ffffff;
+  padding: 14px;
+  font-weight: 800;
+}
+
+.request-card pre {
+  margin: 0;
+  overflow-x: auto;
+  background: #10202a;
+  color: #d7e7eb;
+  padding: 16px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.callout {
+  margin-top: 14px;
+  border: 1px solid #d8e1e7;
+  border-radius: 8px;
+  padding: 14px;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 label {
@@ -107,7 +241,7 @@ input {
 
 button {
   border: 0;
-  background: #1f6f78;
+  background: var(--primary);
   color: white;
   cursor: pointer;
   font-weight: 800;
@@ -115,7 +249,7 @@ button {
 }
 
 button:hover {
-  background: #185961;
+  background: var(--primary-dark);
 }
 
 .status {
@@ -155,7 +289,14 @@ button:hover {
 
 .items button {
   min-height: 38px;
-  background: #8d3f4f;
+  background: var(--accent);
+}
+
+@media (max-width: 840px) {
+  .flow,
+  .layer-detail {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 620px) {
@@ -166,5 +307,10 @@ button:hover {
   .row,
   .items li {
     grid-template-columns: 1fr;
+  }
+
+  .explainer,
+  .panel {
+    padding: 18px;
   }
 }

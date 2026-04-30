@@ -18,17 +18,51 @@
         </p>
       </section>
 
-      <section class="diagram" aria-label="Architecture flow">
-        <div>S3 + CloudFront</div>
-        <span>→</span>
-        <div>API Gateway</div>
-        <span>→</span>
-        <div>Lambda</div>
-        <span>→</span>
-        <div>DynamoDB</div>
+      <section class="flow" aria-label="Architecture flow">
+        <article data-layer-card="static">
+          <span>01</span>
+          <h2>S3 + CloudFront</h2>
+          <p>Hosts the browser app and routes requests that begin with /api.</p>
+        </article>
+        <article data-layer-card="api">
+          <span>02</span>
+          <h2>API Gateway</h2>
+          <p>Turns HTTP methods and paths into a backend contract.</p>
+        </article>
+        <article data-layer-card="lambda">
+          <span>03</span>
+          <h2>Lambda</h2>
+          <p>Runs the application code only when a request arrives.</p>
+        </article>
+        <article data-layer-card="dynamo">
+          <span>04</span>
+          <h2>DynamoDB</h2>
+          <p>Stores notes by id with managed, serverless capacity.</p>
+        </article>
+      </section>
+
+      <section class="explainer" aria-labelledby="explainer-title">
+        <div class="section-heading">
+          <p class="eyebrow">Layer Guide</p>
+          <h2 id="explainer-title">Follow one request through the stack</h2>
+        </div>
+
+        <nav class="tabs" aria-label="Serverless layers">
+          <button type="button" class="tab is-active" data-layer="architecture">Architecture</button>
+          <button type="button" class="tab" data-layer="api">API Gateway</button>
+          <button type="button" class="tab" data-layer="lambda">Lambda</button>
+          <button type="button" class="tab" data-layer="dynamo">DynamoDB</button>
+        </nav>
+
+        <article class="layer-detail" id="layer-detail" aria-live="polite"></article>
       </section>
 
       <section class="panel">
+        <div class="section-heading compact">
+          <p class="eyebrow">Live Demo</p>
+          <h2>Write a note through the serverless API</h2>
+        </div>
+
         <form id="item-form">
           <label for="item-text">Add a note</label>
           <div class="row">
