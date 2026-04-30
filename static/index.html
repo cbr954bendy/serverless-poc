@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Serverless API Demo</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="intro">
+        <p class="eyebrow">AWS Serverless</p>
+        <h1>Static site to API Gateway to Lambda to DynamoDB</h1>
+        <p>
+          This tiny app writes notes through an HTTP API. The browser sends a
+          request, API Gateway routes it to Lambda, and Lambda stores it in
+          DynamoDB.
+        </p>
+      </section>
+
+      <section class="diagram" aria-label="Architecture flow">
+        <div>S3 + CloudFront</div>
+        <span>→</span>
+        <div>API Gateway</div>
+        <span>→</span>
+        <div>Lambda</div>
+        <span>→</span>
+        <div>DynamoDB</div>
+      </section>
+
+      <section class="panel">
+        <form id="item-form">
+          <label for="item-text">Add a note</label>
+          <div class="row">
+            <input id="item-text" name="text" maxlength="200" placeholder="Try: APIs are just contracts over HTTP" />
+            <button type="submit">Save</button>
+          </div>
+        </form>
+
+        <div class="status" id="status">Loading notes...</div>
+        <ul class="items" id="items"></ul>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

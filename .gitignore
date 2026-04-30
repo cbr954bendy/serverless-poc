@@ -1,0 +1,6 @@
+.terraform/
+__pycache__/
+lambda.zip
+terraform.tfstate
+terraform.tfstate.backup
+*.tfplan
