@@ -12,7 +12,7 @@ The code is intentionally flat and explicit so it is easy to teach from.
 
 ## Files
 
-- `main.tf` creates Cognito, DynamoDB, Lambda, API Gateway, S3, and CloudFront.
+- `*.tf` files define the AWS resources by service, such as `api.tf`, `cognito.tf`, `cloudfront.tf`, `lambda.tf`, and `s3.tf`.
 - `lambda/app.py` handles `GET`, `POST`, and `DELETE` API requests.
 - `static/index.html`, `static/styles.css`, and `static/app.js` are the demo UI.
 - `outputs.tf` prints the app, API, and Cognito URLs.
