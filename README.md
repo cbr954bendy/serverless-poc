@@ -10,6 +10,31 @@ This is a deliberately small Terraform project that shows how a browser-based ap
 
 The code is intentionally flat and explicit so it is easy to teach from.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  browser["Browser UI"]
+  cloudfront["CloudFront"]
+  s3["Private S3 bucket\nstatic HTML, CSS, JS"]
+  cognito["Cognito Hosted UI\nsign-up and sign-in"]
+  api["API Gateway\n/api/* routes"]
+  authorizer["JWT authorizer"]
+  lambda["Lambda API handler"]
+  dynamodb["DynamoDB notes table"]
+
+  browser -->|"Load app"| cloudfront
+  cloudfront -->|"Read static assets"| s3
+  browser -->|"Sign in"| cognito
+  cognito -->|"Authorization code + tokens"| browser
+  browser -->|"Bearer token API request"| cloudfront
+  cloudfront -->|"Forward /api/*"| api
+  api -->|"Validate token"| authorizer
+  authorizer -->|"Check issuer and audience"| cognito
+  api -->|"Invoke with verified claims"| lambda
+  lambda -->|"Read/write user-scoped notes"| dynamodb
+```
+
 ## Files
 
 - `*.tf` files define the AWS resources by service, such as `api.tf`, `cognito.tf`, `cloudfront.tf`, `lambda.tf`, and `s3.tf`.
