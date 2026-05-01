@@ -3,18 +3,19 @@
 This is a deliberately small Terraform project that shows how a browser-based app can talk to a serverless API:
 
 1. CloudFront serves the static files from a private S3 bucket.
-2. Browser requests to `/api/*` are routed by CloudFront to API Gateway.
-3. API Gateway invokes one Lambda function.
-4. Lambda reads and writes notes in DynamoDB.
+2. Cognito signs users in with the Hosted UI and returns browser tokens.
+3. Browser requests to `/api/*` are routed by CloudFront to API Gateway.
+4. API Gateway validates the Cognito JWT before invoking Lambda.
+5. Lambda reads and writes user-scoped notes in DynamoDB.
 
 The code is intentionally flat and explicit so it is easy to teach from.
 
 ## Files
 
-- `main.tf` creates DynamoDB, Lambda, API Gateway, S3, and CloudFront.
+- `main.tf` creates Cognito, DynamoDB, Lambda, API Gateway, S3, and CloudFront.
 - `lambda/app.py` handles `GET`, `POST`, and `DELETE` API requests.
 - `static/index.html`, `static/styles.css`, and `static/app.js` are the demo UI.
-- `outputs.tf` prints the URLs and a sample `curl` command.
+- `outputs.tf` prints the app, API, and Cognito URLs.
 
 ## Deploy
 
@@ -31,8 +32,16 @@ CloudFront can take several minutes to deploy. When Terraform finishes, open the
 
 ```bash
 curl "$(terraform output -raw api_gateway_url)/api/health"
-curl "$(terraform output -raw api_gateway_url)/api/items"
+```
+
+The item routes require a Cognito ID token. The easiest path is to open the `cloudfront_url`, sign in, and use the UI. To call the protected routes manually, pass a valid token from Cognito:
+
+```bash
+curl "$(terraform output -raw api_gateway_url)/api/items" \
+  -H "authorization: Bearer $ID_TOKEN"
+
 curl -X POST "$(terraform output -raw api_gateway_url)/api/items" \
+  -H "authorization: Bearer $ID_TOKEN" \
   -H "content-type: application/json" \
   -d '{"text":"Hello from serverless"}'
 ```
@@ -46,7 +55,8 @@ terraform destroy
 ## Teaching Notes
 
 - S3 and CloudFront are responsible for static delivery.
-- API Gateway is the HTTP contract: method plus path maps to backend behavior.
-- Lambda is compute that starts only when called.
-- DynamoDB is managed storage with no server to provision.
+- Cognito is the identity provider: it handles sign-up, sign-in, and token issuance.
+- API Gateway is the HTTP contract and authorization boundary.
+- Lambda is compute that starts only when called and trusts API Gateway's verified claims.
+- DynamoDB is managed storage with no server to provision; this demo stores each note with an owner.
 - Terraform is the repeatable recipe that creates and connects all of it.

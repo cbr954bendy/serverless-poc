@@ -10,6 +10,7 @@
   --primary-dark: #185961;
   --accent: #8d3f4f;
   --green: #4f6f52;
+  --soft-blue: #eef4f6;
 }
 
 * {
@@ -55,7 +56,7 @@ h1 {
 
 .flow {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   margin: 36px 0;
 }
@@ -137,6 +138,51 @@ h1 {
 .tab.is-active {
   background: var(--primary);
   color: #ffffff;
+}
+
+.auth-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  border: 1px solid #d8e1e7;
+  border-radius: 8px;
+  background: var(--soft-blue);
+  margin-bottom: 20px;
+  padding: 14px;
+}
+
+.auth-bar strong,
+.auth-bar span {
+  display: block;
+}
+
+.auth-bar span {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.auth-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+button.secondary {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: #253943;
+}
+
+button.secondary:hover {
+  background: #edf3f5;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .layer-detail {
@@ -305,8 +351,22 @@ button:hover {
   }
 
   .row,
-  .items li {
+  .items li,
+  .auth-bar {
     grid-template-columns: 1fr;
+  }
+
+  .auth-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .auth-actions {
+    justify-content: stretch;
+  }
+
+  .auth-actions button {
+    width: 100%;
   }
 
   .explainer,

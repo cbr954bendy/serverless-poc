@@ -20,6 +20,20 @@ locals {
     svg  = "image/svg+xml"
     txt  = "text/plain"
   }
+
+  app_url = "https://${aws_cloudfront_distribution.site.domain_name}/"
+
+  runtime_config_js = format("window.APP_CONFIG = %s;\n", jsonencode({
+    auth = {
+      region           = var.aws_region
+      userPoolId       = aws_cognito_user_pool.auth.id
+      userPoolClientId = aws_cognito_user_pool_client.web.id
+      cognitoDomain    = "https://${aws_cognito_user_pool_domain.auth.domain}.auth.${var.aws_region}.amazoncognito.com"
+      redirectUri      = local.app_url
+      logoutUri        = local.app_url
+      scopes           = ["openid", "email", "profile"]
+    }
+  }))
 }
 
 resource "random_id" "suffix" {
@@ -104,6 +118,41 @@ resource "aws_cloudwatch_log_group" "lambda" {
   tags = local.common_tags
 }
 
+resource "aws_cognito_user_pool" "auth" {
+  name = "${local.name_prefix}-users"
+
+  username_attributes      = ["email"]
+  auto_verified_attributes = ["email"]
+
+  password_policy {
+    minimum_length                   = 8
+    require_lowercase                = true
+    require_numbers                  = true
+    require_symbols                  = false
+    require_uppercase                = true
+    temporary_password_validity_days = 7
+  }
+
+  schema {
+    name                = "email"
+    attribute_data_type = "String"
+    required            = true
+    mutable             = true
+
+    string_attribute_constraints {
+      min_length = 5
+      max_length = 2048
+    }
+  }
+
+  tags = local.common_tags
+}
+
+resource "aws_cognito_user_pool_domain" "auth" {
+  domain       = local.name_prefix
+  user_pool_id = aws_cognito_user_pool.auth.id
+}
+
 resource "aws_lambda_function" "api" {
   function_name    = "${local.name_prefix}-api"
   role             = aws_iam_role.lambda.arn
@@ -134,7 +183,7 @@ resource "aws_apigatewayv2_api" "http" {
   protocol_type = "HTTP"
 
   cors_configuration {
-    allow_headers = ["content-type"]
+    allow_headers = ["authorization", "content-type"]
     allow_methods = ["GET", "POST", "DELETE", "OPTIONS"]
     allow_origins = ["*"]
     max_age       = 300
@@ -150,6 +199,18 @@ resource "aws_apigatewayv2_integration" "lambda" {
   payload_format_version = "2.0"
 }
 
+resource "aws_apigatewayv2_authorizer" "jwt" {
+  api_id           = aws_apigatewayv2_api.http.id
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+  name             = "${local.name_prefix}-jwt-authorizer"
+
+  jwt_configuration {
+    audience = [aws_cognito_user_pool_client.web.id]
+    issuer   = "https://cognito-idp.${var.aws_region}.amazonaws.com/${aws_cognito_user_pool.auth.id}"
+  }
+}
+
 resource "aws_apigatewayv2_route" "health" {
   api_id    = aws_apigatewayv2_api.http.id
   route_key = "GET /api/health"
@@ -157,21 +218,27 @@ resource "aws_apigatewayv2_route" "health" {
 }
 
 resource "aws_apigatewayv2_route" "list_items" {
-  api_id    = aws_apigatewayv2_api.http.id
-  route_key = "GET /api/items"
-  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  api_id             = aws_apigatewayv2_api.http.id
+  route_key          = "GET /api/items"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 
 resource "aws_apigatewayv2_route" "create_item" {
-  api_id    = aws_apigatewayv2_api.http.id
-  route_key = "POST /api/items"
-  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  api_id             = aws_apigatewayv2_api.http.id
+  route_key          = "POST /api/items"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 
 resource "aws_apigatewayv2_route" "delete_item" {
-  api_id    = aws_apigatewayv2_api.http.id
-  route_key = "DELETE /api/items/{id}"
-  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  api_id             = aws_apigatewayv2_api.http.id
+  route_key          = "DELETE /api/items/{id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 
 resource "aws_apigatewayv2_stage" "default" {
@@ -239,11 +306,21 @@ resource "aws_s3_bucket_ownership_controls" "site" {
 resource "aws_s3_object" "static" {
   for_each = local.static_files
 
-  bucket       = aws_s3_bucket.site.id
-  key          = each.value
-  source       = "${path.module}/static/${each.value}"
-  etag         = filemd5("${path.module}/static/${each.value}")
-  content_type = lookup(local.content_types, lower(regex("[^.]+$", each.value)), "application/octet-stream")
+  bucket        = aws_s3_bucket.site.id
+  key           = each.value
+  source        = "${path.module}/static/${each.value}"
+  etag          = filemd5("${path.module}/static/${each.value}")
+  content_type  = lookup(local.content_types, lower(regex("[^.]+$", each.value)), "application/octet-stream")
+  cache_control = "no-store"
+}
+
+resource "aws_s3_object" "runtime_config" {
+  bucket        = aws_s3_bucket.site.id
+  key           = "config.js"
+  content       = local.runtime_config_js
+  content_type  = "application/javascript"
+  cache_control = "no-store"
+  etag          = md5(local.runtime_config_js)
 }
 
 resource "aws_cloudfront_origin_access_control" "site" {
@@ -306,7 +383,7 @@ resource "aws_cloudfront_distribution" "site" {
     max_ttl                = 0
 
     forwarded_values {
-      headers      = ["Origin", "Access-Control-Request-Headers", "Access-Control-Request-Method"]
+      headers      = ["Authorization", "Origin", "Access-Control-Request-Headers", "Access-Control-Request-Method"]
       query_string = true
 
       cookies {
@@ -332,6 +409,31 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   tags = local.common_tags
+}
+
+resource "aws_cognito_user_pool_client" "web" {
+  name         = "${local.name_prefix}-web-client"
+  user_pool_id = aws_cognito_user_pool.auth.id
+
+  generate_secret                      = false
+  allowed_oauth_flows_user_pool_client = true
+  allowed_oauth_flows                  = ["code"]
+  allowed_oauth_scopes                 = ["openid", "email", "profile"]
+  callback_urls                        = [local.app_url]
+  logout_urls                          = [local.app_url]
+  supported_identity_providers         = ["COGNITO"]
+
+  prevent_user_existence_errors = "ENABLED"
+
+  access_token_validity  = 1
+  id_token_validity      = 1
+  refresh_token_validity = 1
+
+  token_validity_units {
+    access_token  = "hours"
+    id_token      = "hours"
+    refresh_token = "days"
+  }
 }
 
 resource "aws_s3_bucket_policy" "site" {

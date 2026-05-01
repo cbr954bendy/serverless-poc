@@ -12,9 +12,9 @@
         <p class="eyebrow">AWS Serverless</p>
         <h1>Static site to API Gateway to Lambda to DynamoDB</h1>
         <p>
-          This tiny app writes notes through an HTTP API. The browser sends a
-          request, API Gateway routes it to Lambda, and Lambda stores it in
-          DynamoDB.
+          This tiny app writes notes through an authenticated HTTP API. Cognito
+          signs users in, API Gateway validates the token, Lambda runs the
+          request, and DynamoDB stores each user's notes.
         </p>
       </section>
 
@@ -24,31 +24,37 @@
           <h2>S3 + CloudFront</h2>
           <p>Hosts the browser app and routes requests that begin with /api.</p>
         </article>
-        <article data-layer-card="api">
+        <article data-layer-card="auth">
           <span>02</span>
+          <h2>Cognito Auth</h2>
+          <p>Signs users in and returns JWTs the API can validate.</p>
+        </article>
+        <article data-layer-card="api">
+          <span>03</span>
           <h2>API Gateway</h2>
-          <p>Turns HTTP methods and paths into a backend contract.</p>
+          <p>Checks JWTs and turns HTTP methods into a backend contract.</p>
         </article>
         <article data-layer-card="lambda">
-          <span>03</span>
+          <span>04</span>
           <h2>Lambda</h2>
-          <p>Runs the application code only when a request arrives.</p>
+          <p>Runs the application code only after the API accepts the request.</p>
         </article>
         <article data-layer-card="dynamo">
-          <span>04</span>
+          <span>05</span>
           <h2>DynamoDB</h2>
-          <p>Stores notes by id with managed, serverless capacity.</p>
+          <p>Stores notes by id and authenticated user.</p>
         </article>
       </section>
 
       <section class="explainer" aria-labelledby="explainer-title">
         <div class="section-heading">
           <p class="eyebrow">Layer Guide</p>
-          <h2 id="explainer-title">Follow one request through the stack</h2>
+          <h2 id="explainer-title">Follow one authenticated request through the stack</h2>
         </div>
 
         <nav class="tabs" aria-label="Serverless layers">
           <button type="button" class="tab is-active" data-layer="architecture">Architecture</button>
+          <button type="button" class="tab" data-layer="auth">Auth</button>
           <button type="button" class="tab" data-layer="api">API Gateway</button>
           <button type="button" class="tab" data-layer="lambda">Lambda</button>
           <button type="button" class="tab" data-layer="dynamo">DynamoDB</button>
@@ -60,14 +66,25 @@
       <section class="panel">
         <div class="section-heading compact">
           <p class="eyebrow">Live Demo</p>
-          <h2>Write a note through the serverless API</h2>
+          <h2>Write a note through the authenticated serverless API</h2>
+        </div>
+
+        <div class="auth-bar">
+          <div>
+            <strong id="auth-summary">Checking sign-in state...</strong>
+            <span>Notes are scoped to the signed-in Cognito user.</span>
+          </div>
+          <div class="auth-actions">
+            <button type="button" id="sign-in-button">Sign in</button>
+            <button type="button" id="sign-out-button" class="secondary">Sign out</button>
+          </div>
         </div>
 
         <form id="item-form">
           <label for="item-text">Add a note</label>
           <div class="row">
-            <input id="item-text" name="text" maxlength="200" placeholder="Try: APIs are just contracts over HTTP" />
-            <button type="submit">Save</button>
+            <input id="item-text" name="text" maxlength="200" placeholder="Try: Auth turns API access into an explicit contract" />
+            <button type="submit" id="save-button">Save</button>
           </div>
         </form>
 
@@ -76,6 +93,7 @@
       </section>
     </main>
 
+    <script src="/config.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

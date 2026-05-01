@@ -13,7 +13,17 @@ output "dynamodb_table_name" {
   value       = aws_dynamodb_table.items.name
 }
 
-output "example_create_item" {
-  description = "Example curl command that creates an item through API Gateway."
-  value       = "curl -X POST ${aws_apigatewayv2_api.http.api_endpoint}/api/items -H 'content-type: application/json' -d '{\"text\":\"Hello from serverless\"}'"
+output "cognito_user_pool_id" {
+  description = "Cognito user pool that authenticates demo users."
+  value       = aws_cognito_user_pool.auth.id
+}
+
+output "cognito_user_pool_client_id" {
+  description = "Browser app client used by the static frontend."
+  value       = aws_cognito_user_pool_client.web.id
+}
+
+output "cognito_hosted_ui_login_url" {
+  description = "Hosted UI login URL for the generated Cognito app client."
+  value       = "https://${aws_cognito_user_pool_domain.auth.domain}.auth.${var.aws_region}.amazoncognito.com/oauth2/authorize?client_id=${aws_cognito_user_pool_client.web.id}&response_type=code&scope=openid+email+profile&redirect_uri=${urlencode(local.app_url)}"
 }
