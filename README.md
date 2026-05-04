@@ -46,6 +46,8 @@ flowchart LR
 
 You need AWS credentials available in your shell first, such as through `aws configure`, AWS SSO, or environment variables.
 
+This project uses an S3 remote backend with native S3 state locking. The backend bucket must exist before `terraform init` runs.
+
 ```bash
 terraform init
 terraform apply
